@@ -1,6 +1,6 @@
 {
   "name": "@ralvarezdev/charts",
-  "version": "0.1.0",
+  "version": "0.1.11",
   "description": "Framework-agnostic d3 chart engine: pure geometry (core) plus an SVG adapter.",
   "license": "UNLICENSED",
   "type": "module",
@@ -12,9 +12,11 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.json --emitDeclarationOnly && node scripts/build.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -31,6 +33,7 @@
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/d3-time-format": "^4.0.3",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   },
