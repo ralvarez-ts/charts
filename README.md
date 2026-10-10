@@ -1,19 +1,14 @@
-# charts
+# @ralvarezdev/charts
 
 Neutral, framework-agnostic chart engine extracted from `finance-platform`, so
 other apps (e.g. `ralvagym`) can reuse it instead of duplicating chart math.
 
-## Packages
-
-- **`@ralvarezdev/charts`** — pure geometry (`core/`, d3 math, no DOM/React) plus
-  an SVG adapter (`svg/`). React/Preact adapters stay in the consuming app.
-
-## Layout
-
-- `core/` — pure geometry builders (`line`, `candle`, `bar`, `heatmap`, `radar`,
-  `sma`) returning plain objects.
-- `svg/` — turns that geometry into SVG markup strings (no DOM).
-- A future Canvas/native adapter consumes the same `core` output.
+- `src/core/` — pure geometry builders (`line`, `candle`, `bar`, `heatmap`,
+  `radar`, `sma`) returning plain objects; shared numeric defaults in
+  `core/constants.ts`.
+- `src/svg/` — turns that geometry into SVG markup strings (no DOM). A future
+  Canvas/native adapter consumes the same `core` output.
+- React/Preact adapters stay in the consuming app.
 
 ## Develop
 
@@ -31,7 +26,7 @@ Scoped to GitHub Packages (`@ralvarezdev`). Set a PAT with `read:packages` /
 
 ```sh
 pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN"
-pnpm --filter @ralvarezdev/charts publish
+pnpm publish
 ```
 
 ## Consuming
@@ -40,4 +35,4 @@ pnpm --filter @ralvarezdev/charts publish
 pnpm add @ralvarezdev/charts
 ```
 
-The package is ESM-only and ships type declarations with the source.
+ESM-only, with type declarations.

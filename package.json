@@ -1,11 +1,40 @@
 {
-  "name": "charts-workspace",
-  "private": true,
+  "name": "@ralvarezdev/charts",
+  "version": "0.1.0",
+  "description": "Framework-agnostic d3 chart engine: pure geometry (core) plus an SVG adapter.",
+  "license": "UNLICENSED",
   "type": "module",
-  "packageManager": "pnpm@11.11.0",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
   "scripts": {
-    "build": "pnpm --filter @ralvarezdev/charts build",
-    "test": "pnpm --filter @ralvarezdev/charts test",
-    "typecheck": "pnpm --filter @ralvarezdev/charts typecheck"
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "d3-array": "^3.2.4",
+    "d3-format": "^3.1.2",
+    "d3-scale": "^4.0.2",
+    "d3-shape": "^3.2.0",
+    "d3-time-format": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-format": "^3.0.4",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
+    "@types/d3-time-format": "^4.0.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
   }
 }
