@@ -1,4 +1,9 @@
+import { DEFAULT_RADAR_FILL, DEFAULT_RADAR_LABEL_GAP, DEFAULT_RADAR_RINGS, roundTo } from './constants'
 import type { Size } from './types'
+
+// Radar geometry: a full turn, starting at 12 o'clock (up).
+const TAU = 2 * Math.PI
+const START_ANGLE = -Math.PI / 2
 
 export interface RadarAxis {
   key: string
@@ -41,12 +46,12 @@ export function buildRadar(
   const { width, height } = size
   const cx = width / 2
   const cy = height / 2
-  const radius = (Math.min(width, height) / 2) * (options.fill ?? 0.7)
-  const rings = options.rings ?? 4
-  const labelGap = options.labelGap ?? 16
+  const radius = (Math.min(width, height) / 2) * (options.fill ?? DEFAULT_RADAR_FILL)
+  const rings = options.rings ?? DEFAULT_RADAR_RINGS
+  const labelGap = options.labelGap ?? DEFAULT_RADAR_LABEL_GAP
 
   const n = axes.length
-  const angle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n)
+  const angle = (i: number) => START_ANGLE + (i * TAU) / Math.max(1, n)
 
   const axisGeom = axes.map((a, i) => {
     const c = Math.cos(angle(i))
@@ -66,7 +71,7 @@ export function buildRadar(
     const points = axes
       .map(
         (_, i) =>
-          `${(cx + radius * level * Math.cos(angle(i))).toFixed(2)},${(cy + radius * level * Math.sin(angle(i))).toFixed(2)}`,
+          `${roundTo(cx + radius * level * Math.cos(angle(i)))},${roundTo(cy + radius * level * Math.sin(angle(i)))}`,
       )
       .join(' ')
     return { level, points }
@@ -79,7 +84,7 @@ export function buildRadar(
     })
     return {
       key: s.key,
-      points: dots.map((d) => `${d.x.toFixed(2)},${d.y.toFixed(2)}`).join(' '),
+      points: dots.map((d) => `${roundTo(d.x)},${roundTo(d.y)}`).join(' '),
       dots,
     }
   })

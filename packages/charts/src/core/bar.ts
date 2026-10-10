@@ -1,6 +1,17 @@
 import { format } from 'd3-format'
 import { scaleBand, scaleLinear } from 'd3-scale'
 import { curveMonotoneX, line } from 'd3-shape'
+import {
+  BAR_INNER_PADDING,
+  BAR_OUTER_PADDING,
+  COMPACT_NUMBER_FORMAT,
+  FALLBACK_PADDING_FRACTION,
+  FALLBACK_PADDING_MIN,
+  MIN_MARK_SIZE,
+  MIN_PLOT_DIMENSION,
+  VALUE_PADDING_FRACTION,
+  Y_TICK_COUNT,
+} from './constants'
 import type { Size, Tick } from './types'
 
 export interface BarSeriesInput {
@@ -64,15 +75,15 @@ export function buildBarChart(
 
   const horizontal = options.orientation === 'horizontal'
   const inset = { top: 0, right: 0, bottom: 0, left: 0, ...options.padding }
-  const plotWidth = Math.max(1, width - inset.left - inset.right)
-  const plotHeight = Math.max(1, height - inset.top - inset.bottom)
+  const plotWidth = Math.max(MIN_PLOT_DIMENSION, width - inset.left - inset.right)
+  const plotHeight = Math.max(MIN_PLOT_DIMENSION, height - inset.top - inset.bottom)
 
   const barValues = series.flatMap((s) => s.values).filter((v): v is number => v != null)
   const lineValues = (options.line?.values ?? []).filter((v): v is number => v != null)
   const all = [...barValues, ...lineValues]
   const lo = Math.min(0, ...all)
   const hi = Math.max(0, ...all)
-  const pad = (hi - lo) * 0.05 || Math.abs(hi) * 0.1 || 1
+  const pad = (hi - lo) * VALUE_PADDING_FRACTION || Math.abs(hi) * FALLBACK_PADDING_FRACTION || FALLBACK_PADDING_MIN
 
   const usedFrac = options.minMarks ? Math.min(1, categories.length / options.minMarks) : 1
   const band = scaleBand<string>()
@@ -82,8 +93,8 @@ export function buildBarChart(
         ? [inset.top, inset.top + plotHeight * usedFrac]
         : [inset.left, inset.left + plotWidth * usedFrac],
     )
-    .paddingInner(0.2)
-    .paddingOuter(0.1)
+    .paddingInner(BAR_INNER_PADDING)
+    .paddingOuter(BAR_OUTER_PADDING)
   const value = scaleLinear()
     .domain([lo < 0 ? lo - pad : 0, hi + pad])
     .nice()
@@ -109,8 +120,8 @@ export function buildBarChart(
         index: ci,
         x: horizontal ? Math.min(zero, vv) : offset,
         y: horizontal ? offset : Math.min(zero, vv),
-        width: horizontal ? Math.max(1, Math.abs(vv - zero)) : Math.max(1, subSize),
-        height: horizontal ? Math.max(1, subSize) : Math.max(1, Math.abs(vv - zero)),
+        width: horizontal ? Math.max(MIN_MARK_SIZE, Math.abs(vv - zero)) : Math.max(MIN_MARK_SIZE, subSize),
+        height: horizontal ? Math.max(MIN_MARK_SIZE, subSize) : Math.max(MIN_MARK_SIZE, Math.abs(vv - zero)),
         negative: v < 0,
       })
     })
@@ -132,13 +143,13 @@ export function buildBarChart(
         .curve(curveMonotoneX)(points) ?? ''
   }
 
-  const yFormat = options.yFormat ?? ((n: number) => format('~s')(n))
+  const yFormat = options.yFormat ?? ((n: number) => format(COMPACT_NUMBER_FORMAT)(n))
   const catLabel = (c: string) => (options.xFormat ? options.xFormat(c) : c)
   const catTicks: Tick[] = categories.map((c) => ({
     pos: (band(c) ?? 0) + bandSize / 2,
     label: catLabel(c),
   }))
-  const valueTicks: Tick[] = value.ticks(4).map((t) => ({ pos: value(t), label: yFormat(t) }))
+  const valueTicks: Tick[] = value.ticks(Y_TICK_COUNT).map((t) => ({ pos: value(t), label: yFormat(t) }))
 
   return {
     width,

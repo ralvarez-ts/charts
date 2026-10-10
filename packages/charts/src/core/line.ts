@@ -3,6 +3,16 @@ import { format } from 'd3-format'
 import { scaleLinear, scaleTime } from 'd3-scale'
 import { area, curveLinear, curveMonotoneX, line } from 'd3-shape'
 import { timeFormat } from 'd3-time-format'
+import {
+  COMPACT_NUMBER_FORMAT,
+  DEFAULT_TICK_COUNT,
+  DEFAULT_X_TIME_FORMAT,
+  FALLBACK_PADDING_FRACTION,
+  FALLBACK_PADDING_MIN,
+  MIN_PLOT_DIMENSION,
+  VALUE_PADDING_FRACTION,
+  Y_TICK_COUNT,
+} from './constants'
 import type { Size, Tick } from './types'
 
 export interface LineDatum {
@@ -131,8 +141,8 @@ export function buildLineSeries(
       ? [firstDate, lastDate]
       : [new Date(0), new Date(1)])
   const inset = { top: 0, right: 0, bottom: 0, left: 0, ...options.padding }
-  const plotWidth = Math.max(1, width - inset.left - inset.right)
-  const plotHeight = Math.max(1, height - inset.top - inset.bottom)
+  const plotWidth = Math.max(MIN_PLOT_DIMENSION, width - inset.left - inset.right)
+  const plotHeight = Math.max(MIN_PLOT_DIMENSION, height - inset.top - inset.bottom)
   const x = scaleTime()
     .domain(xDomain)
     .range([inset.left, inset.left + plotWidth])
@@ -145,7 +155,7 @@ export function buildLineSeries(
   const lo = loRaw ?? 0
   const hi = hiRaw ?? 0
   const span = hi - lo
-  const pad = span > 0 ? span * 0.05 : Math.abs(hi) * 0.1 || 1
+  const pad = span > 0 ? span * VALUE_PADDING_FRACTION : Math.abs(hi) * FALLBACK_PADDING_FRACTION || FALLBACK_PADDING_MIN
   const y = scaleLinear()
     .domain([lo - pad, hi + pad])
     .nice()
@@ -163,9 +173,9 @@ export function buildLineSeries(
     .y1((d) => y(d.value))
     .curve(curve)
 
-  const yFormat = options.yFormat ?? ((n: number) => format('~s')(n))
-  const xFormat = options.xFormat ?? timeFormat('%b %d')
-  const tickCount = options.tickCount ?? 5
+  const yFormat = options.yFormat ?? ((n: number) => format(COMPACT_NUMBER_FORMAT)(n))
+  const xFormat = options.xFormat ?? timeFormat(DEFAULT_X_TIME_FORMAT)
+  const tickCount = options.tickCount ?? DEFAULT_TICK_COUNT
 
   const tickData = options.xTickData?.filter((d) => d.date >= xDomain[0] && d.date <= xDomain[1])
 
@@ -184,7 +194,7 @@ export function buildLineSeries(
         : x.ticks(tickCount).map((t) => ({ pos: x(t), label: xFormat(t) })),
       options.minTickGap ?? MIN_X_TICK_GAP,
     ),
-    yTicks: y.ticks(4).map((t) => ({ pos: y(t), label: yFormat(t) })),
+    yTicks: y.ticks(Y_TICK_COUNT).map((t) => ({ pos: y(t), label: yFormat(t) })),
   }
 }
 

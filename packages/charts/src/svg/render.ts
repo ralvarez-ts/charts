@@ -1,10 +1,11 @@
+import { roundTo } from '../core/constants'
 import type { CandleGeometry, LineGeometry } from '../core'
 
 // The SVG adapter: pure geometry -> an SVG string. No DOM, no React, so it can
 // also be handed to librsvg (native) or injected anywhere. A Canvas/Cairo
 // adapter would consume the same geometry objects.
 
-const n = (v: number) => Math.round(v * 100) / 100
+const n = (v: number) => roundTo(v)
 
 export function lineChartSvg(g: LineGeometry): string {
   const parts = [

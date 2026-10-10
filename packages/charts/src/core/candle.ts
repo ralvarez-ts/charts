@@ -3,6 +3,19 @@ import { format } from 'd3-format'
 import { scaleLinear, scaleTime } from 'd3-scale'
 import { curveMonotoneX, line } from 'd3-shape'
 import { timeFormat } from 'd3-time-format'
+import {
+  COMPACT_NUMBER_FORMAT,
+  DEFAULT_BODY_WIDTH_RATIO,
+  DEFAULT_MAX_BODY_WIDTH,
+  DEFAULT_TICK_COUNT,
+  DEFAULT_X_TIME_FORMAT,
+  FALLBACK_PADDING_FRACTION,
+  FALLBACK_PADDING_MIN,
+  MIN_MARK_SIZE,
+  MIN_PLOT_DIMENSION,
+  VALUE_PADDING_FRACTION,
+  Y_TICK_COUNT,
+} from './constants'
 import type { LineDatum } from './line'
 import type { Size, Tick } from './types'
 
@@ -78,8 +91,8 @@ export function buildCandleChart(
   if (data.length === 0) return empty
 
   const inset = { top: 0, right: 0, bottom: 0, left: 0, ...options.padding }
-  const plotWidth = Math.max(1, width - inset.left - inset.right)
-  const plotHeight = Math.max(1, height - inset.top - inset.bottom)
+  const plotWidth = Math.max(MIN_PLOT_DIMENSION, width - inset.left - inset.right)
+  const plotHeight = Math.max(MIN_PLOT_DIMENSION, height - inset.top - inset.bottom)
 
   const axis = options.xDates && options.xDates.length > 0 ? options.xDates : undefined
   const domainDates = axis ?? data.map((d) => d.date)
@@ -101,22 +114,25 @@ export function buildCandleChart(
   const lo = min(data, (d) => d.low) ?? 0
   const hi = max(data, (d) => d.high) ?? 0
   const span = hi - lo
-  const pad = span > 0 ? span * 0.05 : Math.abs(hi) * 0.1 || 1
+  const pad = span > 0 ? span * VALUE_PADDING_FRACTION : Math.abs(hi) * FALLBACK_PADDING_FRACTION || FALLBACK_PADDING_MIN
   const y = scaleLinear()
     .domain([lo - pad, hi + pad])
     .nice()
     .range([inset.top + plotHeight, inset.top])
 
   const step = count > 0 ? usedWidth / count : usedWidth
-  const ratio = options.bodyWidthRatio ?? 0.6
-  const maxBodyWidth = options.maxBodyWidth ?? 24
+  const ratio = options.bodyWidthRatio ?? DEFAULT_BODY_WIDTH_RATIO
+  const maxBodyWidth = options.maxBodyWidth ?? DEFAULT_MAX_BODY_WIDTH
   // Leave at least a 1px gutter between bodies when the step allows it; on
   // very dense charts (step < 2px) fall back to a solid 1px mark. Cap the
   // width so a long interval with few candles doesn't draw slabs.
-  const bodyWidth = Math.max(1, Math.min(step * ratio, Math.max(1, step - 1), maxBodyWidth))
-  const yFormat = options.yFormat ?? ((n: number) => format('~s')(n))
-  const xFormat = options.xFormat ?? timeFormat('%b %d')
-  const tickCount = options.tickCount ?? 5
+  const bodyWidth = Math.max(
+    MIN_MARK_SIZE,
+    Math.min(step * ratio, Math.max(MIN_MARK_SIZE, step - 1), maxBodyWidth),
+  )
+  const yFormat = options.yFormat ?? ((n: number) => format(COMPACT_NUMBER_FORMAT)(n))
+  const xFormat = options.xFormat ?? timeFormat(DEFAULT_X_TIME_FORMAT)
+  const tickCount = options.tickCount ?? DEFAULT_TICK_COUNT
 
   const overlays: CandleOverlayGeometry[] = (options.overlays ?? []).map((o) => ({
     key: o.key,
@@ -139,12 +155,12 @@ export function buildCandleChart(
         wickTop: y(d.high),
         wickBottom: y(d.low),
         bodyY: top,
-        bodyH: Math.max(1, Math.abs(y(d.open) - y(d.close))),
+        bodyH: Math.max(MIN_MARK_SIZE, Math.abs(y(d.open) - y(d.close))),
         up,
       }
     }),
     overlays,
     xTicks: x.ticks(tickCount).map((t) => ({ pos: x(t), label: xFormat(t) })),
-    yTicks: y.ticks(4).map((t) => ({ pos: y(t), label: yFormat(t) })),
+    yTicks: y.ticks(Y_TICK_COUNT).map((t) => ({ pos: y(t), label: yFormat(t) })),
   }
 }
