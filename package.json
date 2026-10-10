@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
+  "repository": "github:ralvarezdev/charts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
