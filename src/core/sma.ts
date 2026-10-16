@@ -11,7 +11,7 @@ export function computeSMA(
     const idx = indexByKey.get(key)
     if (idx === undefined || idx < window - 1) return null
     let sum = 0
-    for (let k = idx - window + 1; k <= idx; k++) sum += realValues[k]
+    for (let k = idx - window + 1; k <= idx; k++) sum += realValues[k] ?? 0
     return sum / window
   })
 }

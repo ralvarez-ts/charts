@@ -94,6 +94,7 @@ export function thinTicks(ticks: Tick[], minGap: number): Tick[] {
   const kept: Tick[] = []
   for (let i = ticks.length - 1; i >= 0; i--) {
     const t = ticks[i]
+    if (!t) continue
     const prev = kept[kept.length - 1]
     if (!prev || Math.abs(prev.pos - t.pos) >= minGap) kept.push(t)
   }
@@ -118,6 +119,7 @@ function dataTicks(
     if (seen.has(idx)) continue
     seen.add(idx)
     const d = data[idx]
+    if (!d) continue
     ticks.push({ pos: at(d.date), label: label ? label(d) : (d.key ?? '') })
   }
   return ticks
