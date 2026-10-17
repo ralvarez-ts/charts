@@ -41,6 +41,10 @@ export interface BarChartGeometry {
   xTicks: Tick[]
   // Left axis (values when vertical, categories when horizontal).
   yTicks: Tick[]
+  // Every category's centre along its axis, in category order. The labelled ticks above
+  // are thinned when crowded, so anything that maps a position back to a category
+  // (hover, a tooltip) must use this, not the ticks.
+  categories: Tick[]
 }
 
 interface BarOptions {
@@ -78,7 +82,7 @@ export function buildBarChart(
 ): BarChartGeometry {
   const { width, height } = size
   if (categories.length === 0) {
-    return { width, height, bars: [], linePath: '', xTicks: [], yTicks: [] }
+    return { width, height, bars: [], linePath: '', xTicks: [], yTicks: [], categories: [] }
   }
 
   const horizontal = options.orientation === 'horizontal'
@@ -153,13 +157,11 @@ export function buildBarChart(
 
   const yFormat = options.yFormat ?? ((n: number) => format(COMPACT_NUMBER_FORMAT)(n))
   const catLabel = (c: string) => (options.xFormat ? options.xFormat(c) : c)
-  const catTicks: Tick[] = thinTicks(
-    categories.map((c) => ({
-      pos: (band(c) ?? 0) + bandSize / 2,
-      label: catLabel(c),
-    })),
-    options.minTickGap ?? (horizontal ? MIN_Y_TICK_GAP : MIN_X_TICK_GAP),
-  )
+  const allCategories: Tick[] = categories.map((c) => ({
+    pos: (band(c) ?? 0) + bandSize / 2,
+    label: catLabel(c),
+  }))
+  const catTicks = thinTicks(allCategories, options.minTickGap ?? (horizontal ? MIN_Y_TICK_GAP : MIN_X_TICK_GAP))
   const valueTicks: Tick[] = value.ticks(Y_TICK_COUNT).map((t) => ({ pos: value(t), label: yFormat(t) }))
 
   return {
@@ -169,5 +171,6 @@ export function buildBarChart(
     linePath,
     xTicks: horizontal ? valueTicks : catTicks,
     yTicks: horizontal ? catTicks : valueTicks,
+    categories: allCategories,
   }
 }
