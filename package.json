@@ -1,6 +1,6 @@
 {
   "name": "@ralvarezdev/charts",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Framework-agnostic d3 chart engine: pure geometry (core) plus an SVG adapter.",
   "license": "UNLICENSED",
   "type": "module",

@@ -53,4 +53,22 @@ describe('buildBarChart', () => {
     // Grouped pair sits one bar-width apart (no overlap, no gap explosion).
     expect(Math.abs(jan[0].y - jan[1].y)).toBe(10)
   })
+
+  it('thins crowded category labels and keeps the newest', () => {
+    const cats = Array.from({ length: 24 }, (_, i) => `h${i}`)
+    const g = buildBarChart(cats, [{ key: 'v', values: cats.map(() => 1) }], { width: 640, height: 100 })
+
+    expect(g.xTicks.length).toBeLessThan(cats.length)
+    expect(g.xTicks.at(-1)?.label).toBe('h23')
+    for (let i = 1; i < g.xTicks.length; i++) {
+      expect(g.xTicks[i]!.pos - g.xTicks[i - 1]!.pos).toBeGreaterThanOrEqual(56)
+    }
+  })
+
+  it('keeps every label when they fit', () => {
+    const cats = ['a', 'b', 'c']
+    const g = buildBarChart(cats, [{ key: 'v', values: [1, 2, 3] }], { width: 640, height: 100 })
+
+    expect(g.xTicks).toHaveLength(3)
+  })
 })

@@ -12,6 +12,7 @@ import {
   VALUE_PADDING_FRACTION,
   Y_TICK_COUNT,
 } from './constants'
+import { MIN_X_TICK_GAP, thinTicks } from './line'
 import type { Size, Tick } from './types'
 
 export interface BarSeriesInput {
@@ -58,7 +59,14 @@ interface BarOptions {
   // Reserve the category axis for at least this many slots: fewer categories
   // leave an empty region rather than stretching across the plot.
   minMarks?: number
+  // Minimum pixels between category labels along the axis; labels that would sit
+  // closer are dropped (the newest is kept). Defaults to MIN_X_TICK_GAP across a
+  // vertical chart and MIN_Y_TICK_GAP down a horizontal one.
+  minTickGap?: number
 }
+
+// Category labels stacked down the left of a horizontal chart only need a line of text.
+export const MIN_Y_TICK_GAP = 16
 
 // Pure: grouped bars per category (positive up/right, negative down/left),
 // with an optional line overlay. No SVG, no DOM.
@@ -145,10 +153,13 @@ export function buildBarChart(
 
   const yFormat = options.yFormat ?? ((n: number) => format(COMPACT_NUMBER_FORMAT)(n))
   const catLabel = (c: string) => (options.xFormat ? options.xFormat(c) : c)
-  const catTicks: Tick[] = categories.map((c) => ({
-    pos: (band(c) ?? 0) + bandSize / 2,
-    label: catLabel(c),
-  }))
+  const catTicks: Tick[] = thinTicks(
+    categories.map((c) => ({
+      pos: (band(c) ?? 0) + bandSize / 2,
+      label: catLabel(c),
+    })),
+    options.minTickGap ?? (horizontal ? MIN_Y_TICK_GAP : MIN_X_TICK_GAP),
+  )
   const valueTicks: Tick[] = value.ticks(Y_TICK_COUNT).map((t) => ({ pos: value(t), label: yFormat(t) }))
 
   return {
