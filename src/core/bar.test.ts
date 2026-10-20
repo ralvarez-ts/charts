@@ -73,4 +73,32 @@ describe('buildBarChart', () => {
 
     expect(g.xTicks).toHaveLength(3)
   })
+
+  describe('value ticks on a horizontal chart', () => {
+    const net = [{ key: 'net', values: [1000, 5000] }]
+    const gaps = (ticks: { pos: number }[]) => ticks.slice(1).map((t, i) => t.pos - (ticks[i]?.pos ?? 0))
+
+    it('asks for fewer ticks on a narrow plot so the labels do not collide', () => {
+      const narrow = buildBarChart(cats, net, { width: 210, height: 100 }, { orientation: 'horizontal' })
+      const wide = buildBarChart(cats, net, { width: 900, height: 100 }, { orientation: 'horizontal' })
+      expect(narrow.xTicks.length).toBeLessThan(wide.xTicks.length)
+      expect(Math.min(...gaps(narrow.xTicks))).toBeGreaterThanOrEqual(64)
+    })
+
+    it('keeps zero on the axis', () => {
+      const g = buildBarChart(cats, net, { width: 210, height: 100 }, { orientation: 'horizontal' })
+      expect(g.xTicks.some((t) => t.label === '0')).toBe(true)
+    })
+
+    it('honours minValueTickGap', () => {
+      const tight = buildBarChart(cats, net, { width: 300, height: 100 }, { orientation: 'horizontal', minValueTickGap: 30 })
+      const loose = buildBarChart(cats, net, { width: 300, height: 100 }, { orientation: 'horizontal', minValueTickGap: 120 })
+      expect(tight.xTicks.length).toBeGreaterThan(loose.xTicks.length)
+    })
+
+    it('leaves a vertical chart alone', () => {
+      const g = buildBarChart(cats, net, { width: 210, height: 300 })
+      expect(g.yTicks.length).toBeGreaterThanOrEqual(4)
+    })
+  })
 })

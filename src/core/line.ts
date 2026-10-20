@@ -78,7 +78,8 @@ interface LineOptions {
   // Plot insets (px) so axis labels have room outside the plot area.
   padding?: { top?: number; right?: number; bottom?: number; left?: number }
   // Where area fills start: the plot bottom (default) or the zero line (for
-  // diverging income/expense areas).
+  // diverging income/expense areas). The zero line is held inside the plot, so a
+  // series that never reaches zero fills to the nearer plot edge.
   baseline?: 'bottom' | 'zero'
 }
 
@@ -168,7 +169,12 @@ export function buildLineSeries(
     .x((d) => x(d.date))
     .y((d) => y(d.value))
     .curve(curve)
-  const areaBase = options.baseline === 'zero' ? y(0) : inset.top + plotHeight
+  // The zero line is outside the plot when every visible value is on one side of
+  // it; an area closed there would be painted over whatever sits above or below
+  // the plot, so the base is held to the plot's own edges.
+  const plotBottom = inset.top + plotHeight
+  const areaBase =
+    options.baseline === 'zero' ? Math.min(Math.max(y(0), inset.top), plotBottom) : plotBottom
   const areaGen = area<LineDatum>()
     .x((d) => x(d.date))
     .y0(areaBase)

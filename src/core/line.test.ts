@@ -108,4 +108,31 @@ describe('x tick thinning', () => {
     const narrow = buildLineChart(DATA, { width: 160, height: 150 }).xTicks.length
     expect(narrow).toBeLessThan(wide)
   })
+
+  describe('area baseline', () => {
+    const pad = { top: 10, right: 5, bottom: 20, left: 30 }
+    const size = { width: 300, height: 150 }
+    const ys = (path: string) => (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 1)
+    const negative = DATA.map((d, i) => ({ ...d, value: -100 - i * 10 }))
+
+    it('keeps a zero baseline inside the plot when every value is negative', () => {
+      const g = buildLineChart(negative, size, { baseline: 'zero', padding: pad })
+      const all = ys(g.areaPath)
+      expect(Math.min(...all)).toBeGreaterThanOrEqual(pad.top)
+      expect(Math.max(...all)).toBeLessThanOrEqual(size.height - pad.bottom)
+    })
+
+    it('keeps it inside the plot when every value is positive', () => {
+      const g = buildLineChart(DATA, size, { baseline: 'zero', padding: pad })
+      expect(Math.max(...ys(g.areaPath))).toBeLessThanOrEqual(size.height - pad.bottom)
+    })
+
+    it('still closes at zero when the values cross it', () => {
+      const mixed = DATA.map((d, i) => ({ ...d, value: (i - 5) * 20 }))
+      const g = buildLineChart(mixed, size, { baseline: 'zero', padding: pad })
+      const bottom = size.height - pad.bottom
+      expect(ys(g.areaPath).some((y) => y > pad.top && y < bottom)).toBe(true)
+    })
+  })
 })
+

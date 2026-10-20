@@ -67,10 +67,18 @@ interface BarOptions {
   // closer are dropped (the newest is kept). Defaults to MIN_X_TICK_GAP across a
   // vertical chart and MIN_Y_TICK_GAP down a horizontal one.
   minTickGap?: number
+  // Minimum pixels between the value labels along the bottom of a horizontal chart.
+  // The scale is asked for fewer ticks instead of dropping some afterwards, so zero
+  // and the round steps stay. Defaults to MIN_VALUE_TICK_GAP; a vertical chart's
+  // value axis runs down the plot and is not affected.
+  minValueTickGap?: number
 }
 
 // Category labels stacked down the left of a horizontal chart only need a line of text.
 export const MIN_Y_TICK_GAP = 16
+
+// A value label such as "$10K" is about 40px wide; this leaves room between two.
+export const MIN_VALUE_TICK_GAP = 64
 
 // Pure: grouped bars per category (positive up/right, negative down/left),
 // with an optional line overlay. No SVG, no DOM.
@@ -162,7 +170,12 @@ export function buildBarChart(
     label: catLabel(c),
   }))
   const catTicks = thinTicks(allCategories, options.minTickGap ?? (horizontal ? MIN_Y_TICK_GAP : MIN_X_TICK_GAP))
-  const valueTicks: Tick[] = value.ticks(Y_TICK_COUNT).map((t) => ({ pos: value(t), label: yFormat(t) }))
+  // Along a horizontal chart the value labels sit side by side, so how many fit
+  // depends on the plot's width; down a vertical one they stack and Y_TICK_COUNT is fine.
+  const valueTickCount = horizontal
+    ? Math.max(2, Math.min(Y_TICK_COUNT, Math.floor(plotWidth / (options.minValueTickGap ?? MIN_VALUE_TICK_GAP))))
+    : Y_TICK_COUNT
+  const valueTicks: Tick[] = value.ticks(valueTickCount).map((t) => ({ pos: value(t), label: yFormat(t) }))
 
   return {
     width,
