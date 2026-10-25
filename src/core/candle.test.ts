@@ -81,4 +81,18 @@ describe('buildCandleChart', () => {
     // Body sized to the 8-slot step (800 / 8 = 100) * 0.6.
     expect(g.candles[0].width).toBe(60)
   })
+
+  it('sizes a body from the distance to its nearest neighbour, not the average slot', () => {
+    // Two candles a day apart, then one three months on: the average slot is wide, the first pair is tight.
+    const data = [
+      { date: new Date(2026, 0, 1), open: 100, high: 110, low: 95, close: 108 },
+      { date: new Date(2026, 0, 2), open: 108, high: 112, low: 100, close: 102 },
+      { date: new Date(2026, 3, 2), open: 102, high: 115, low: 99, close: 110 },
+    ]
+    const g = buildCandleChart(data, { width: 400, height: 120 }, { maxBodyWidth: 1000 })
+    const gap = g.candles[1].x - g.candles[0].x
+    for (const c of g.candles) expect(c.width).toBeLessThan(gap)
+    // So the first two never overlap.
+    expect(g.candles[0].x + g.candles[0].width / 2).toBeLessThanOrEqual(g.candles[1].x - g.candles[1].width / 2)
+  })
 })

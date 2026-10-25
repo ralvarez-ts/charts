@@ -120,7 +120,18 @@ export function buildCandleChart(
     .nice()
     .range([inset.top + plotHeight, inset.top])
 
-  const step = count > 0 ? usedWidth / count : usedWidth
+  // The slot a candle may fill: the plot's width over the slot count, but never more than the distance to
+  // its nearest neighbour. Candles sit at their date's position, so on an uneven axis (months of different
+  // lengths, a gap-filled period axis) two neighbours can be closer than the average slot, and a body
+  // sized from the average overlaps them.
+  const xs = [...new Set(data.map((d) => d.date.getTime()))].sort((a, b) => a - b).map((t) => x(new Date(t)))
+  let nearest = Number.POSITIVE_INFINITY
+  xs.forEach((value, i) => {
+    const before = xs[i - 1]
+    if (before !== undefined) nearest = Math.min(nearest, value - before)
+  })
+  const average = count > 0 ? usedWidth / count : usedWidth
+  const step = Math.min(average, nearest)
   const ratio = options.bodyWidthRatio ?? DEFAULT_BODY_WIDTH_RATIO
   const maxBodyWidth = options.maxBodyWidth ?? DEFAULT_MAX_BODY_WIDTH
   // Leave at least a 1px gutter between bodies when the step allows it; on
