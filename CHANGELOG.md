@@ -6,6 +6,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-10-25
+
 ### Fixed
 
 - `buildCandleChart` sizes a candle's body from the distance to its nearest neighbour as well as the average slot. Candles sit at their date's position, so on an uneven axis (months of different lengths, a gap-filled period axis) two neighbours could be closer than the average slot and the bodies overlapped.
@@ -41,8 +43,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - Bundle the ESM entry so Node/ESM consumers resolve it
 
-[Unreleased]: https://github.com/ralvarezdev/charts/compare/v0.1.14...HEAD
+[Unreleased]: https://github.com/ralvarezdev/charts/compare/v0.1.15...HEAD
 [0.1.3]: https://github.com/ralvarezdev/charts/releases/tag/v0.1.3
 [0.1.12]: https://github.com/ralvarezdev/charts/compare/v0.1.3...v0.1.12
 [0.1.13]: https://github.com/ralvarezdev/charts/compare/v0.1.12...v0.1.13
 [0.1.14]: https://github.com/ralvarezdev/charts/compare/v0.1.13...v0.1.14
+[0.1.15]: https://github.com/ralvarezdev/charts/compare/v0.1.14...v0.1.15
