@@ -1,11 +1,11 @@
 {
-  "name": "@ralvarezdev/charts",
+  "name": "@ralvarez-ts/charts",
   "version": "0.1.15",
   "description": "Framework-agnostic d3 chart engine: pure geometry (core) plus an SVG adapter.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
-  "repository": "github:ralvarezdev/charts",
+  "repository": "github:ralvarez-ts/charts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
