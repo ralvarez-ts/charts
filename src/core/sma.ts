@@ -6,12 +6,12 @@ export function computeSMA(
   allKeys: string[],
   window: number,
 ): (number | null)[] {
-  const indexByKey = new Map(realKeys.map((k, i) => [k, i]))
+  const indexByKey = new Map(realKeys.map((k, i) => [k, i]));
   return allKeys.map((key) => {
-    const idx = indexByKey.get(key)
-    if (idx === undefined || idx < window - 1) return null
-    let sum = 0
-    for (let k = idx - window + 1; k <= idx; k++) sum += realValues[k] ?? 0
-    return sum / window
-  })
+    const idx = indexByKey.get(key);
+    if (idx === undefined || idx < window - 1) return null;
+    let sum = 0;
+    for (let k = idx - window + 1; k <= idx; k++) sum += realValues[k] ?? 0;
+    return sum / window;
+  });
 }

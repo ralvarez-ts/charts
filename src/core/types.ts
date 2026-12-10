@@ -3,11 +3,11 @@
 // native one (Cairo/librsvg) later — see the E5 spike notes.
 
 export interface Size {
-  width: number
-  height: number
+  width: number;
+  height: number;
 }
 
 export interface Tick {
-  pos: number
-  label: string
+  pos: number;
+  label: string;
 }
