@@ -16,6 +16,8 @@
     "dist"
   ],
   "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "build": "rm -rf dist && tsc -p tsconfig.json --emitDeclarationOnly && node scripts/build.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -28,6 +30,7 @@
     "d3-time-format": "^4.1.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@types/d3-array": "^3.2.2",
     "@types/d3-format": "^3.0.4",
     "@types/d3-scale": "^4.0.9",
