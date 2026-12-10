@@ -62,8 +62,12 @@ describe("buildBarChart", () => {
     expect(g.xTicks.at(-1)?.label).toBe("h23");
     // Hover still sees every category.
     expect(g.categories).toHaveLength(cats.length);
-    for (let i = 1; i < g.xTicks.length; i++) {
-      expect(g.xTicks[i]!.pos - g.xTicks[i - 1]!.pos).toBeGreaterThanOrEqual(56);
+    const ticks = g.xTicks;
+    for (let i = 1; i < ticks.length; i++) {
+      const prev = ticks[i - 1];
+      const cur = ticks[i];
+      if (!prev || !cur) throw new Error(`no tick at ${i}`);
+      expect(cur.pos - prev.pos).toBeGreaterThanOrEqual(56);
     }
   });
 
