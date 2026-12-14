@@ -1,7 +1,9 @@
-# @ralvarezdev/charts
+# @ralvarez-ts/charts
 
 Neutral, framework-agnostic chart engine extracted from `finance-platform`, so
 other apps (e.g. `ralvagym`) can reuse it instead of duplicating chart math.
+
+Kit work is tracked in [`../ui/docs/backlog/project.md`](../ui/docs/backlog/project.md).
 
 - `src/core/` — pure geometry builders (`line`, `candle`, `bar`, `heatmap`,
   `radar`, `sma`) returning plain objects; shared numeric defaults in
@@ -15,13 +17,13 @@ other apps (e.g. `ralvagym`) can reuse it instead of duplicating chart math.
 ```sh
 pnpm install
 pnpm test          # vitest (node env)
-pnpm build         # tsc -> dist/ (+ .d.ts)
+pnpm build         # tsc declarations + esbuild -> dist/
 pnpm typecheck
 ```
 
 ## Publishing
 
-Scoped to GitHub Packages (`@ralvarezdev`). Set a PAT with `read:packages` /
+Scoped to GitHub Packages (`@ralvarez-ts`). Set a PAT with `read:packages` /
 `write:packages` as `GITHUB_TOKEN` on your user config (never committed):
 
 ```sh
@@ -32,7 +34,7 @@ pnpm publish
 ## Consuming
 
 ```sh
-pnpm add @ralvarezdev/charts
+pnpm add @ralvarez-ts/charts
 ```
 
 ESM-only, with type declarations.
