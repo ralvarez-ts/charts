@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `buildScatter`: pure scatter geometry (two linear scales, ticks, a flat domain opened around its value) for the SVG adapters.
+
 ## [0.1.15] - 2026-10-25
 
 ### Fixed

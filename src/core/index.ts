@@ -4,5 +4,6 @@ export * from "./constants";
 export * from "./heatmap";
 export * from "./line";
 export * from "./radar";
+export * from "./scatter";
 export * from "./sma";
 export * from "./types";
