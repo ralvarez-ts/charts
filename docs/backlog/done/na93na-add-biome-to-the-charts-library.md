@@ -19,3 +19,8 @@ Proposed change:
 3. Add `pnpm lint` to CI next to `pnpm typecheck`.
 
 Done when: `pnpm lint` and `pnpm typecheck` pass in CI and `dist/` is excluded.
+
+Done (2026-12-26): Verified `@biomejs/biome`, `biome.json` (covering `src/**`
+and `scripts/**`, excluding `dist/`), `lint`/`lint:fix` scripts, and CI
+`pnpm lint` step are already in place. Verified `pnpm lint` (22 files, 0 issues)
+and `pnpm typecheck` both exit 0.
