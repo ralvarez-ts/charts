@@ -1,7 +1,7 @@
 # @ralvarez-ts/charts
 
-Neutral, framework-agnostic chart engine extracted from `finance-platform`, so
-other apps (e.g. `ralvagym`) can reuse it instead of duplicating chart math.
+Neutral, framework-agnostic chart engine: pure geometry builders paired with an
+SVG adapter, so apps can reuse it instead of duplicating chart math.
 
 Kit work is tracked in [`../ui/docs/backlog/project.md`](../ui/docs/backlog/project.md).
 
