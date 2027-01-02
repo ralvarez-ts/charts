@@ -79,4 +79,43 @@ describe("buildCandleChart", () => {
     // So the first two never overlap.
     expect(g.candles[0].x + g.candles[0].width / 2).toBeLessThanOrEqual(g.candles[1].x - g.candles[1].width / 2);
   });
+
+  it("returns empty geometry for no data", () => {
+    expect(buildCandleChart([], { width: 200, height: 120 })).toEqual({
+      width: 200,
+      height: 120,
+      candles: [],
+      overlays: [],
+      xTicks: [],
+      yTicks: [],
+    });
+  });
+
+  it("keeps a minimum body height on flat candles and emits overlay paths", () => {
+    const d1 = new Date(2026, 0, 1);
+    const d2 = new Date(2026, 0, 2);
+    const g = buildCandleChart(
+      [
+        { date: d1, open: 100, high: 100, low: 100, close: 100 },
+        { date: d2, open: 100, high: 100, low: 100, close: 100 },
+      ],
+      { width: 200, height: 120 },
+      {
+        overlays: [
+          {
+            key: "sma",
+            data: [
+              { date: d1, value: 100 },
+              { date: d2, value: 100 },
+            ],
+          },
+        ],
+      },
+    );
+    expect(g.candles[0].bodyH).toBe(1);
+    expect(g.candles[0].up).toBe(true);
+    expect(g.overlays).toHaveLength(1);
+    expect(g.overlays[0].key).toBe("sma");
+    expect(g.overlays[0].path.startsWith("M")).toBe(true);
+  });
 });

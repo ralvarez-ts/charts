@@ -78,6 +78,34 @@ describe("buildBarChart", () => {
     expect(g.xTicks).toHaveLength(3);
   });
 
+  it("returns empty geometry when there are no categories", () => {
+    expect(buildBarChart([], series, { width: 200, height: 100 })).toEqual({
+      width: 200,
+      height: 100,
+      bars: [],
+      linePath: "",
+      xTicks: [],
+      yTicks: [],
+      categories: [],
+    });
+  });
+
+  it("skips null values and reserves minMarks slots", () => {
+    const g = buildBarChart(cats, [{ key: "net", values: [100, null] }], { width: 400, height: 100 }, { minMarks: 8 });
+    expect(g.bars).toHaveLength(1);
+    expect(g.bars[0]?.category).toBe("Jan");
+    // Two marks in an 8-slot plot stay in the left quarter.
+    expect(g.categories[1]?.pos).toBeLessThan(400 * 0.5);
+  });
+
+  it("draws the optional line overlay on vertical charts and omits it on horizontal ones", () => {
+    const line = { key: "net", values: [20, 30] };
+    const vertical = buildBarChart(cats, series, { width: 200, height: 100 }, { line });
+    const horizontal = buildBarChart(cats, series, { width: 200, height: 100 }, { line, orientation: "horizontal" });
+    expect(vertical.linePath.startsWith("M")).toBe(true);
+    expect(horizontal.linePath).toBe("");
+  });
+
   describe("value ticks on a horizontal chart", () => {
     const net = [{ key: "net", values: [1000, 5000] }];
     const gaps = (ticks: { pos: number }[]) => ticks.slice(1).map((t, i) => t.pos - (ticks[i]?.pos ?? 0));
