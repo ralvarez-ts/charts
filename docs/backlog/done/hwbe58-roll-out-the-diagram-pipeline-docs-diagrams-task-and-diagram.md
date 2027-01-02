@@ -16,3 +16,5 @@ Work:
 
 Done means: `task docs:diagrams` runs (clean no-op when `docs/diagrams/` is absent)
 and the rule is in `docs/README.md` when the repo has a docs tree.
+
+**2027-01-02 done:** Added `docs/diagrams/README.md`, `docs:diagrams` task in `Taskfile.yml`, skipped `docs/README.md` (no docs tree README). No `.mmd` sources committed yet; `task docs:diagrams` exits 0.
